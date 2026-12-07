@@ -2,13 +2,11 @@
 
 Business evidence and continuous verification tools for AI agents.
 
-Version `0.1.0a2` is an extraction preview distributed through [GitHub Releases](https://github.com/Petron1987/PraxTrace-public/releases). It is not published on PyPI.
-
-Status: **0.1.0a2 extraction preview**, not a complete autonomous analyst. The package provides case registration, immutable deliverable snapshots, execution and evidence checks, source inventories, and optional pinned upstream tools. An AI agent interprets the evidence and writes the analysis. Automatic source monitoring and dependency-driven revalidation remain roadmap items.
+The 0.1.0a3 preview adds a [question archive and reuse workflow](docs/library.md). Hosts register authorized turns, preserve replies, review scoped claims and recover missing files. The package runs locally when called by an agent or host.
 
 ## Install and use
 
-Requires Python 3.10+; Git is needed only for source and upstream commands. Download the wheel from the [0.1.0a2 prerelease](https://github.com/Petron1987/PraxTrace-public/releases/tag/v0.1.0a2) and install it with `python -m pip install ./praxtrace-0.1.0a2-py3-none-any.whl`. This is a regular installation, not an editable install or a directory link.
+Use Python 3.10 or later. Install a reviewed wheel from [GitHub Releases](https://github.com/imaxhappy/PraxTrace-public/releases) or install a verified full commit from the public repository. Use a regular installation. Run `python -m praxtrace version` and `python -m praxtrace library --help` to check support. Git is required for VCS installation and Git source operations.
 
 ```python
 import praxtrace

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "praxtrace"
-version = "0.1.0a2"
+version = "0.1.0a3"
 description = "Business evidence and continuous verification tools for AI agents"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -12,7 +12,7 @@ dependencies = []
 license = {text = "MIT"}
 
 [project.urls]
-Repository = "https://github.com/Petron1987/PraxTrace-public"
+Repository = "https://github.com/imaxhappy/PraxTrace-public"
 
 [project.scripts]
 praxtrace = "praxtrace.__main__:main"

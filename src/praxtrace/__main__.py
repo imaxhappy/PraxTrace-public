@@ -1,6 +1,6 @@
 import importlib
 import sys
-COMMANDS = {"check": "execution_record", "cases": "case_records", "ops": "case_ops", "upstream": "product_upstream", "usage": "upstream_usage", "citations": "citation_check", "inventory": "source_inventory", "rules": "rule_lookup", "periods": "compare_periods", "routes": "route_map"}
+COMMANDS = {"library": "library", "check": "execution_record", "cases": "case_records", "ops": "case_ops", "upstream": "product_upstream", "usage": "upstream_usage", "citations": "citation_check", "inventory": "source_inventory", "rules": "rule_lookup", "periods": "compare_periods", "routes": "route_map"}
 def main():
     if len(sys.argv) == 1 or sys.argv[1] in ("-h", "--help"):
         print("PraxTrace: business evidence and continuous verification for AI agents")

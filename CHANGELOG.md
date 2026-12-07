@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.0a3 — 2026-12-07
+
+Add the host-driven library workflow for linked questions, full replies, candidate findings, source impact lookup and verified recovery. Decisions link to prior questions. Corrections flag earlier findings. Read-only backup discovery matches missing files by digest. Existing case commands remain available.
+
 ## 0.1.0a2
 
 Preserve host-specific scan exclusions through `PRAXTRACE_SCAN_EXCLUDES`, fix mixed-language index messages and Windows UTF-8 subprocess tests, and consolidate package metadata in pyproject.toml. Verify independent builds, synthetic regression tests and private/public export boundaries. This remains an extraction preview; automatic monitoring and dependency-driven revalidation are not implemented.

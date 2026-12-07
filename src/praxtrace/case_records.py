@@ -27,7 +27,11 @@ def read_json(path):
 
 
 def digest(path):
-    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+    checksum = hashlib.sha256()
+    with Path(path).open("rb") as stream:
+        for block in iter(lambda: stream.read(1024 * 1024), b""):
+            checksum.update(block)
+    return checksum.hexdigest()
 
 
 def local_path(root, value, exists=True):
@@ -122,7 +126,7 @@ def _validate_case(data, root, phase="delivery"):
     for relation in rows("relations"):
         target = relation.get("case_id")
         need(isinstance(target, str) and bool(IDENTIFIER.fullmatch(target)) and target != data.get("case_id"), "invalid relation case_id")
-        need(relation.get("kind") in {"follow_up", "correction", "rerun", "related"}, "invalid relation kind")
+        need(relation.get("kind") in {"follow_up", "correction", "decision", "rerun", "related"}, "invalid relation kind")
         need(text(relation.get("basis")), "relation needs basis")
 
     runs = rows("runs")
@@ -369,11 +373,31 @@ def build_index(root, scans):
                 continue
             protected.update(check["protected_paths"])
             protected.add(rel)
-            entries.append({**{k: data.get(k) for k in ("case_id", "title", "question", "scope", "tags", "relations", "runs", "artifacts", "learning", "reuse", "claim_review", "review_not_applicable")},
+            candidates = []
+            if data.get("claim_review"):
+                try:
+                    review = read_json(local_path(root, data["claim_review"]))
+                    for claim in review["claims"]:
+                        candidates.append({
+                            "id": claim["id"], "statement": claim["statement"],
+                            "scope": claim["scope"], "as_of": claim["as_of"],
+                            "status": claim["status"], "checked_at": claim["checked_at"],
+                            "sources": [s["path"] for s in claim.get("sources", [])],
+                            "approval": "candidate",
+                        })
+                except (OSError, ValueError, KeyError, TypeError):
+                    # validate_case already records malformed or missing reviews.
+                    pass
+            entries.append({"candidates": candidates, **{k: data.get(k) for k in ("case_id", "title", "question", "scope", "tags", "relations", "runs", "artifacts", "learning", "reuse", "claim_review", "review_not_applicable")},
                             "path": rel, "record_type": "case", "valid": check["ok"], "gaps": check["errors"] + check["warnings"]})
             issues.extend({"path": rel, "error": e} for e in check["errors"])
         except (ValueError, OSError, TypeError, KeyError) as exc:
             issues.append({"path": rel, "error": str(exc)})
+    # Preserve damaged cases in the repair queue without breaking other records.
+    for entry in entries:
+        for key in ("relations", "runs", "artifacts", "learning", "reuse"):
+            if not isinstance(entry.get(key), list):
+                entry[key] = []
     by_id = {}
     for e in entries:
         by_id.setdefault(e["case_id"], []).append(e)
@@ -386,7 +410,7 @@ def build_index(root, scans):
         for relation in (e.get("relations") if isinstance(e.get("relations"), list) else []) or []:
             if not isinstance(relation, dict):
                 continue
-            if relation.get("case_id") not in by_id:
+            if not isinstance(relation.get("case_id"), str) or relation.get("case_id") not in by_id:
                 e["valid"] = False
                 issues.append({"case_id": e["case_id"], "error": "relation target missing from scanned roots"})
     edges = {e["case_id"]: [r["case_id"] for r in (e.get("relations") if isinstance(e.get("relations"), list) else [])
@@ -421,7 +445,7 @@ def search(index, query="", tag=None, case_id=None, target=None):
         if target and not any(x.get("target") == target or x.get("path") == target for x in (entry.get("learning") or []) + (entry.get("reuse") or [])):
             continue
         # Never search raw evidence bodies or credentials. Scope/tags help filter versions/countries.
-        text = norm(json.dumps({k: entry.get(k) for k in ("title", "question", "scope", "tags", "learning")}, ensure_ascii=False))
+        text = norm(json.dumps({k: entry.get(k) for k in ("title", "question", "scope", "tags", "learning", "candidates", "relations", "runs")}, ensure_ascii=False))
         found, concepts = match(query, text)
         if found:
             result.append({**entry, "search_match": concepts})
@@ -457,6 +481,15 @@ def render_index(index, root, destination):
         learning = ", ".join(x.get("decision", "unknown") for x in entry.get("learning") or [] if isinstance(x, dict)) or "Unregistered"
         label = ("[Validation failed] " if not entry["valid"] else "") + entry.get("title", entry["case_id"])
         lines.append(f"| {link(label, entry['path'])} | {safe(', '.join(entry.get('tags') or []))} | {safe(states)} | {'; '.join(artifacts) or 'Unregistered'} | {safe(learning)} |")
+    lines += ["", "## Candidate findings", "",
+              "Check evidence dates, unresolved conflicts and later corrections before reuse. Host approval is separate.", ""]
+    for entry in index["entries"]:
+        if not entry["valid"] or entry.get("corrections") or not entry.get("candidates"):
+            continue
+        review_link = link(entry["case_id"], entry["claim_review"])
+        for claim in entry["candidates"]:
+            details = safe(f"{claim['scope']} / {claim['as_of']} / {claim['status']}")
+            lines.append(f"- {review_link} ({details}) {safe(claim['statement'])}")
     lines += ["", f"Global link issues: {len(index['issues'])}. See the corresponding JSON and inspect sources before reuse.", ""]
     lines += ["## Unregistered artifact candidates", "", "Scan candidates require review before registration; they do not prove independent questions or delivery.", ""]
     lines += ["- " + link(x["path"], x["path"]) for x in index.get("unregistered_outputs", [])]
