@@ -6,6 +6,7 @@ from pathlib import Path
 import re
 import sqlite3
 
+from .methods import assess
 from .product_upstream import load_pins
 from .upstream_usage import DEFAULT_DB, read_records
 
@@ -191,6 +192,8 @@ def check_record(record, root, phase="delivery", usage_records=None, require_bri
         elapsed = record.get("elapsed_seconds")
         require(type(elapsed) in (int, float) and 0 <= elapsed < float("inf"), "elapsed_seconds needs a measured nonnegative value")
     limited = counts["partial"] > 0 or counts["blocked"] > 0 or any(c.get("status") == "gap" for c in checks)
+    if "assessment" in record:
+        limited = assess(record["assessment"], task_ids, phase == "delivery", filled, errors) or limited
     return {
         "ok": not errors,
         "phase": phase,

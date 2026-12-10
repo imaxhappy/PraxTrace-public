@@ -1,5 +1,9 @@
 # Roadmap
 
+## Analysis methods milestone, 0.1.0a4 preview
+
+This preview provides selectable methods and optional task-linked assessment checks. Existing archive priorities remain in force. Next, compare comprehension, errors, decision time and rework with and without the guidance. Hold evidence fixed for communication tests. Evaluate new investigation separately and repeat on independent tasks. Automated semantic review, cross-record invalidation and learned method selection remain future work.
+
 ## Archive milestone, 0.1.0a3 preview
 
 Implemented in the [library workflow](library.md): linked questions, exact reply snapshots, searchable scoped claims, method decisions, persistent scan roots, recovery by hash and explicit source impact lookup.

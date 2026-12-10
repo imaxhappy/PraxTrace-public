@@ -45,6 +45,52 @@ class ExecutionRecordTests(unittest.TestCase):
         ]
         return check_record(self.record, self.root, phase, usage_records=usage)
 
+    def test_method_selection_and_packaged_cli(self):
+        from praxtrace.methods import catalog, select
+        self.assertEqual(len(catalog()), 15)
+        self.assertEqual(set(select("L3", "normal")), set(catalog()))
+        self.assertEqual(select("L0", "normal"), ["frame"])
+        self.assertEqual(select("L0", "high", ["review"]), ["frame", "evidence", "scenario", "review"])
+        result = subprocess.run([sys.executable, "-m", "praxtrace", "methods", "--include", "review"],
+                                capture_output=True, text=True, check=True)
+        self.assertIn("Challenge the delivery", result.stdout)
+        self.assertNotIn("Model the mechanism", result.stdout)
+
+    def test_assessment_phase_and_coverage(self):
+        a = self.record["assessment"] = dict(objective="Compare", audience="Reviewer")
+        self.assertTrue(self.check("plan")["ok"])
+        self.assertFalse(self.check()["ok"])
+        row = dict(task_id="Q1", dimension="clarity", finding="Ambiguous", source="Reader", status="gap")
+        a["reviews"] = [row]
+        self.assertTrue(self.check()["ok"])
+        self.assertEqual(self.check()["coverage"], "limited")
+        row.update(status="resolved")
+        self.assertFalse(self.check()["ok"])
+        row.update(resolution="Clarified")
+        self.assertEqual(self.check()["coverage"], "complete")
+        row.update(task_id="missing")
+        self.assertFalse(self.check()["ok"])
+
+    def test_assessment_authority_and_observation(self):
+        decision = dict(task_id="Q1", options="A or B", reason="Cost", reconsider="Price", status="approved")
+        scenario = dict(task_id="Q1", initial="A", event="Change", expected="B", status="untested")
+        self.record["assessment"] = dict(objective="Compare", audience="Reviewer", decisions=[decision],
+                                         scenarios=[scenario])
+        self.assertFalse(self.check("plan")["ok"])
+        decision.update(authority="Recorded vote")
+        self.assertTrue(self.check("plan")["ok"])
+        self.assertEqual(self.check("plan")["coverage"], "limited")
+        scenario.update(status="mismatch")
+        self.assertFalse(self.check("plan")["ok"])
+        scenario.update(observed="A")
+        self.assertTrue(self.check("plan")["ok"])
+        self.assertEqual(self.check("plan")["coverage"], "limited")
+
+    def test_malformed_assessment(self):
+        for value in (None, [], {}, dict(objective="A", audience="B", reviews=[None], feedback="bad")):
+            self.record["assessment"] = value
+            self.assertFalse(self.check()["ok"])
+
     def test_complete_delivery_and_missing_evidence(self):
         self.assertTrue(self.check()["ok"])
         (self.root / "evidence.md").unlink()

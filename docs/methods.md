@@ -25,3 +25,23 @@ Separate input semantics, decision-time availability, rule contribution and obse
 Keep generic protocols, scoped methods, host business knowledge and case evidence distinct. Reuse or narrow an existing method before adding one. Record validation scope and counterexamples. No automatic promotion of unverified business facts.
 
 These are English portable method summaries. Historical host-specific examples and Chinese source documents remain private; they are not shipped as authoritative business rules.
+
+## Adaptive analysis and delivery review
+
+The [packaged field guide](../src/praxtrace/METHODS.md) covers Understand, Discover, Verify, Model, Decide, Explain and Learn. Run `praxtrace methods` to list all 15 methods. Use `--level L0` for direct replies, L1 for facts, L2 for complex analysis and L3 for decisions. Add `--risk high` independently or request individual sections with repeated `--include`. The agent chooses the inputs. These suggestions impose no report format.
+
+### Optional execution record extension
+
+Omit `assessment` for ordinary work. Existing schema version 1 checks still apply. To opt in, supply an object with nonempty text fields `objective` and `audience`. Each optional collection below is an array of objects. Each row carries one existing `task_id` linking back to the task and its evidence. The listed fields take nonempty text.
+
+| Collection | Fields | Additional conditions |
+|---|---|---|
+| assumptions | basis, recheck | State the premise and invalidation trigger |
+| decisions | options, reason, reconsider, status | open, proposed, approved or rejected. Include authority for approved or rejected |
+| scenarios | initial, event, expected, status | untested, matched or mismatch. Include observed for both tested states |
+| reviews | dimension, finding, source, status | clear, gap or resolved. Include resolution when resolved |
+| feedback | method, source, observation, next_step | Distinguish measured reader outcomes from predictions |
+
+Planning may omit reviews. Delivery with assessment requires at least one review. Run the usual `praxtrace check` with the appropriate phase. Review gaps, untested scenarios and mismatches limit coverage even when the record is structurally valid. Open decisions can be the intended deliverable. Coverage does not certify accuracy, authorization, reader understanding or readiness. The checker validates required fields and task links only. Preserve earlier revisions and evidence in the host.
+
+Select review dimensions from accuracy, relevance, sufficiency, traceability, consistency, clarity, actionability and efficiency. Use fresh reviewers when warranted. Report observed failures, changes and remaining limits separately. No automatic feedback collection occurs.

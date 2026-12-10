@@ -1,5 +1,11 @@
 # Agent workflow
 
+## Choose the lightest useful analysis
+
+Keep the registration and evidence rules below. Identify the objective, intended reader and next action. Use `python -m praxtrace methods` to list guidance. Choose L0 for direct answers, L1 for factual investigation, L2 for complex mechanisms or L3 for design and decisions. Raise risk independently. For instance, `python -m praxtrace methods --level L1 --risk high` adds challenge and review guidance. Select individual methods with repeated `--include`. Skip irrelevant steps and revisit evidence when explanation or review exposes a gap.
+
+For work that benefits from linked review notes, use the optional execution record assessment described in docs/methods.md. Keep observations and approvals attributable. Leave simple answers brief. No report layout or numeric quality score is required.
+
 ## Archive each authorized question
 
 Use `python -m praxtrace library` from the host workspace. Register each question before investigation, including quick replies. Give each follow-up, correction or decision its own stable ID and link the earlier case. Search before collecting more evidence. Check dates, versions, conflicts and later corrections. Keep reusable findings pending host review.

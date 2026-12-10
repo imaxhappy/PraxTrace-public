@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.0a4 — 2026-12-10
+
+Add selectable analysis methods, independent risk guidance and optional task-linked assessment checks. Existing version 1 records remain valid.
+
 ## 0.1.0a3 — 2026-12-07
 
 Add the host-driven library workflow for linked questions, full replies, candidate findings, source impact lookup and verified recovery. Decisions link to prior questions. Corrections flag earlier findings. Read-only backup discovery matches missing files by digest. Existing case commands remain available.

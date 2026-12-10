@@ -1,5 +1,11 @@
 # Agent workflow
 
+## Choose the lightest useful analysis
+
+Keep the registration and evidence rules below. Identify the objective, intended reader and next action. Use `python -m praxtrace methods` to list guidance. Choose L0 for direct answers, L1 for factual investigation, L2 for complex mechanisms or L3 for design and decisions. Raise risk independently. For instance, `python -m praxtrace methods --level L1 --risk high` adds challenge and review guidance. Select individual methods with repeated `--include`. Skip irrelevant steps and revisit evidence when explanation or review exposes a gap.
+
+For work that benefits from linked review notes, use the optional execution record assessment described below. Keep observations and approvals attributable. Leave simple answers brief. No report layout or numeric quality score is required.
+
 ## Archive each authorized question
 
 Use `python -m praxtrace library` from the host workspace. Register each question before investigation, including quick replies. Give each follow-up, correction or decision its own stable ID and link the earlier case. Search before collecting more evidence. Check dates, versions, conflicts and later corrections. Keep reusable findings pending host review.
@@ -42,3 +48,20 @@ Register each authorized turn under a stable ID. Read its parent even when wordi
 Snapshot the permitted full answer and attachments before sending. Reconcile host receipts after sending. Preserve changed wording as a linked revision. Compare the catalog with an independently supplied eligible turn list using coverage. Report coverage as unknown when the list is unavailable.
 
 Run `library locate --scan outputs --backup backups` to find renamed or missing originals and snapshots by digest. Repeat either flag as needed. Limit backup roots to authorized folders. This command only reads files. Pass the case, artifact and matching copy to `library restore`. Supply `--original` for a source. Preview first, then use `--apply` and refresh. Keep unmatched files and missing receipts open.
+
+## Optional assessment fields
+
+
+Omit `assessment` for ordinary work. Existing schema version 1 checks still apply. To opt in, supply an object with nonempty text fields `objective` and `audience`. Each optional collection below is an array of objects. Each row carries one existing `task_id` linking back to the task and its evidence. The listed fields take nonempty text.
+
+| Collection | Fields | Additional conditions |
+|---|---|---|
+| assumptions | basis, recheck | State the premise and invalidation trigger |
+| decisions | options, reason, reconsider, status | open, proposed, approved or rejected. Include authority for approved or rejected |
+| scenarios | initial, event, expected, status | untested, matched or mismatch. Include observed for both tested states |
+| reviews | dimension, finding, source, status | clear, gap or resolved. Include resolution when resolved |
+| feedback | method, source, observation, next_step | Distinguish measured reader outcomes from predictions |
+
+Planning may omit reviews. Delivery with assessment requires at least one review. Run the usual `praxtrace check` with the appropriate phase. Review gaps, untested scenarios and mismatches limit coverage even when the record is structurally valid. Open decisions can be the intended deliverable. Coverage does not certify accuracy, authorization, reader understanding or readiness. The checker validates required fields and task links only. Preserve earlier revisions and evidence in the host.
+
+Select review dimensions from accuracy, relevance, sufficiency, traceability, consistency, clarity, actionability and efficiency. Use fresh reviewers when warranted. Report observed failures, changes and remaining limits separately. No automatic feedback collection occurs.

@@ -2,6 +2,8 @@
 
 Business evidence and continuous verification tools for AI agents.
 
+The 0.1.0a4 preview adds [adaptive analysis and delivery review](docs/methods.md). Run `python -m praxtrace methods --level L2` for packaged guidance or `python -m praxtrace methods --include review` for review alone.
+
 The 0.1.0a3 preview adds a [question archive and reuse workflow](docs/library.md). Hosts register authorized turns, preserve replies, review scoped claims and recover missing files. The package runs locally when called by an agent or host.
 
 ## Install and use
